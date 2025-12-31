@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Magnetic Proposal</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Romantic Gradient Background */
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            perspective: 1000px;
+            transition: background 1s ease;
+        }
+
+        /* The Animated Emoji Background (Hidden by default) */
+        #emoji-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            transform-style: preserve-3d;
+            z-index: 10;
+            border: 2px solid #fff;
+        }
+
+        h1 { color: #d81b60; margin-bottom: 40px; font-size: 2.5rem; }
+
+        .btn-wrap {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s ease-out, background 0.3s;
+        }
+
+        #yesBtn {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        #noBtn {
+            background: #6c757d;
+            color: white;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        /* Floating Emoji Animation */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatUp 4s linear forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="emoji-overlay"></div>
+
+    <div class="card" id="mainCard">
+        <h1>Will you be mine? ❤️</h1>
+        <div class="btn-wrap">
+            <button id="yesBtn" class="btn">YES! 😍</button>
+            <button id="noBtn" class="btn">No 😢</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const overlay = document.getElementById('emoji-overlay');
+        const radius = 160; 
+
+        // 3D Repulsion Logic
+        document.addEventListener('mousemove', (e) => {
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnX = btnRect.left + btnRect.width / 2;
+            const btnY = btnRect.top + btnRect.height / 2;
+
+            const diffX = e.clientX - btnX;
+            const diffY = e.clientY - btnY;
+            const distance = Math.sqrt(diffX * diffX + diffY * diffY);
+
+            if (distance < radius) {
+                const force = (radius - distance) / radius;
+                const moveX = (diffX / distance) * force * -180;
+                const moveY = (diffY / distance) * force * -180;
+                
+                const rotateY = (diffX / radius) * 50; 
+                const rotateX = (diffY / radius) * -50;
+
+                noBtn.style.transform = `translate3d(${moveX}px, ${moveY}px, 60px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            } else {
+                noBtn.style.transform = `translate3d(0, 0, 0) rotateX(0) rotateY(0)`;
+            }
+        });
+
+        // Click Event: Change background and start emojis
+        yesBtn.addEventListener('click', () => {
+            // Change background to a darker romantic red
+            document.body.style.background = "#880e4f";
+            
+            // Hide the buttons and change text
+            document.getElementById('mainCard').innerHTML = "<h1>Forever Yours! 💖✨</h1><p style='font-size:1.5rem;'>I love you!</p>";
+
+            // Create animated emoji storm
+            setInterval(() => {
+                const emojis = ['❤️', '💖', '💘', '😍', '🌹', '✨'];
+                const emoji = document.createElement('div');
+                emoji.className = 'floating-emoji';
+                emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + "vw";
+                emoji.style.animationDuration = (Math.random() * 2 + 2) + "s";
+                overlay.appendChild(emoji);
+
+                // Remove from DOM after animation finishes
+                setTimeout(() => emoji.remove(), 4000);
+            }, 100);
+        });
+    </script>
+</body>
+</html>
